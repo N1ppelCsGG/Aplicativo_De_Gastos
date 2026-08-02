@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Users, Calendar, ArrowLeft, ArrowRight } from 'lucide-react';
-import api from './services/api';
+import { localDb } from './services/localDb';
 import DashboardCards from './components/DashboardCards';
 import Charts from './components/Charts';
 import TransactionList from './components/TransactionList';
@@ -24,10 +24,10 @@ export default function App() {
 
   const fetchMembros = async () => {
     try {
-      const response = await api.get('/membros');
-      setMembros(response.data);
+      const data = await localDb.getMembros();
+      setMembros(data);
       // Auto open member modal if empty
-      if (response.data.length === 0) {
+      if (data.length === 0) {
         setIsMemberModalOpen(true);
       }
     } catch (err) {
@@ -38,16 +38,16 @@ export default function App() {
   const fetchDadosFinanceiros = async () => {
     try {
       // Get transactions for selected month/year
-      const txRes = await api.get(`/transacoes?mes=${mes}&ano=${ano}`);
-      setTransacoes(txRes.data);
+      const txData = await localDb.getTransacoes(mes, ano);
+      setTransacoes(txData);
 
       // Get dashboard summary
-      const sumRes = await api.get(`/dashboard/resumo?mes=${mes}&ano=${ano}`);
-      setResumo(sumRes.data);
+      const sumData = await localDb.getResumo(mes, ano);
+      setResumo(sumData);
 
       // Get projections
-      const prevRes = await api.get('/dashboard/previsao');
-      setPrevisao(prevRes.data);
+      const prevData = await localDb.getPrevisao();
+      setPrevisao(prevData);
     } catch (err) {
       console.error('Erro ao buscar dados financeiros:', err);
     }
@@ -63,7 +63,7 @@ export default function App() {
 
   const handleAddMembro = async (membroData) => {
     try {
-      await api.post('/membros', membroData);
+      await localDb.addMembro(membroData);
       fetchMembros();
     } catch (err) {
       console.error('Erro ao adicionar membro:', err);
@@ -73,7 +73,7 @@ export default function App() {
 
   const handleAddTransacao = async (txData) => {
     try {
-      await api.post('/transacoes', txData);
+      await localDb.addTransacao(txData);
       fetchDadosFinanceiros();
     } catch (err) {
       console.error('Erro ao adicionar transação:', err);
@@ -83,7 +83,7 @@ export default function App() {
 
   const handleDeleteTransacao = async (id) => {
     try {
-      await api.delete(`/transacoes/${id}`);
+      await localDb.deleteTransacao(id);
       fetchDadosFinanceiros();
     } catch (err) {
       console.error('Erro ao deletar transação:', err);
@@ -93,7 +93,7 @@ export default function App() {
 
   const handleDeleteMembro = async (id) => {
     try {
-      await api.delete(`/membros/${id}`);
+      await localDb.deleteMembro(id);
       fetchMembros();
       fetchDadosFinanceiros();
     } catch (err) {
