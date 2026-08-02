@@ -28,6 +28,15 @@ class Membro {
       });
     });
   }
+
+  static delete(id) {
+    return new Promise((resolve, reject) => {
+      db.run('DELETE FROM membros_familia WHERE id = ?', [id], function(err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  }
 }
 
 module.exports = Membro;

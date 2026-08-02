@@ -8,6 +8,7 @@ const PrevisaoController = require('../controllers/PrevisaoController');
 // Membros da Família
 router.get('/membros', FamiliaController.index);
 router.post('/membros', FamiliaController.store);
+router.delete('/membros/:id', FamiliaController.destroy);
 
 // Transações
 router.get('/transacoes', TransacaoController.index);

@@ -87,6 +87,15 @@ class Transacao {
       });
     });
   }
+
+  static deleteByMembroId(membroId) {
+    return new Promise((resolve, reject) => {
+      db.run('DELETE FROM transacoes WHERE membro_id = ?', [membroId], function(err) {
+        if (err) return reject(err);
+        resolve({ changes: this.changes });
+      });
+    });
+  }
 }
 
 module.exports = Transacao;
